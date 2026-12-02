@@ -1,80 +1,61 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Net.Http;
+using System.IO;
 
 class Program
 {
-    // Метод вычисления средней температуры каждого месяца
-    static double[] CalculateAverage(Dictionary<string, double[]> temperature)
+    static async System.Threading.Tasks.Task Main()
     {
-        double[] average = new double[12];
+        List<int> pictures = new List<int>();
 
-        int i = 0;
+        // Создаём папку для картинок
+        Directory.CreateDirectory("Images");
 
-        foreach (var month in temperature)
+        // Скачиваем 32 картинки и добавляем каждую дважды
+        using (HttpClient client = new HttpClient())
         {
-            double sum = 0;
-
-            foreach (double temp in month.Value)
+            for (int i = 1; i <= 32; i++)
             {
-                sum += temp;
-            }
+                string url = $"https://picsum.photos/seed/card{i}/200/200";
+                string path = $"Images/{i}.jpg";
 
-            average[i] = sum / month.Value.Length;
-            i++;
+                byte[] image = await client.GetByteArrayAsync(url);
+                await File.WriteAllBytesAsync(path, image);
+
+                pictures.Add(i);
+                pictures.Add(i);
+            }
         }
 
-        return average;
-    }
+        // Вывод исходного списка
+        Console.WriteLine("Исходный список:");
 
-    static void Main()
-    {
+        foreach (int number in pictures)
+        {
+            Console.Write(number + " ");
+        }
+
+        // Перемешивание списка
         Random random = new Random();
 
-        // Названия месяцев
-        string[] months =
+        for (int i = pictures.Count - 1; i > 0; i--)
         {
-            "Январь", "Февраль", "Март", "Апрель",
-            "Май", "Июнь", "Июль", "Август",
-            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-        };
+            int j = random.Next(i + 1);
 
-        // Создание словаря
-        Dictionary<string, double[]> temperature =
-            new Dictionary<string, double[]>();
-
-        // Заполнение словаря случайными температурами
-        foreach (string month in months)
-        {
-            double[] days = new double[30];
-
-            for (int i = 0; i < 30; i++)
-            {
-                days[i] = random.Next(-20, 36);
-            }
-
-            temperature.Add(month, days);
+            int temp = pictures[i];
+            pictures[i] = pictures[j];
+            pictures[j] = temp;
         }
 
-        // Вычисление средних температур
-        double[] average = CalculateAverage(temperature);
+        // Вывод перемешанного списка
+        Console.WriteLine("\n\nПеремешанный список:");
 
-        // Вывод средней температуры каждого месяца
-        Console.WriteLine("Средняя температура за каждый месяц:");
-
-        for (int i = 0; i < 12; i++)
+        foreach (int number in pictures)
         {
-            Console.WriteLine($"{months[i]}: {average[i]:F2} °C");
+            Console.Write(number + " ");
         }
 
-        // Сортировка средних температур по возрастанию
-        Array.Sort(average);
-
-        Console.WriteLine("\nСредние температуры по возрастанию:");
-
-        foreach (double temp in average)
-        {
-            Console.WriteLine($"{temp:F2} °C");
-        }
+        Console.WriteLine("\n\nВсего картинок в списке: " + pictures.Count);
     }
 }
