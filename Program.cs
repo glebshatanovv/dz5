@@ -1,61 +1,254 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Net.Http;
-using System.IO;
+using System.Linq;
+
+// Класс бабушки
+class Grandma
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+
+    // Болезни и лекарства
+    public Dictionary<string, string> Diseases { get; set; }
+
+    public Grandma(string name, int age)
+    {
+        Name = name;
+        Age = age;
+        Diseases = new Dictionary<string, string>();
+    }
+
+    public override string ToString()
+    {
+        if (Diseases.Count == 0)
+            return $"{Name}, {Age} лет (болезней нет)";
+
+        string info = string.Join(", ",
+            Diseases.Select(d => $"{d.Key} - {d.Value}"));
+
+        return $"{Name}, {Age} лет. Болезни: {info}";
+    }
+}
+
+// Класс больницы
+class Hospital
+{
+    public string Name { get; set; }
+
+    public List<string> Diseases { get; set; }
+
+    public int Capacity { get; set; }
+
+    // Бабушки, находящиеся в больнице
+    public Stack<Grandma> Patients { get; set; }
+
+    public Hospital(string name, int capacity,
+                    List<string> diseases)
+    {
+        Name = name;
+        Capacity = capacity;
+        Diseases = diseases;
+        Patients = new Stack<Grandma>();
+    }
+
+    // Проверка свободных мест
+    public bool HasFreePlaces()
+    {
+        return Patients.Count < Capacity;
+    }
+
+    // Проверка, лечит ли больница болезни бабушки
+    public bool CanTreat(Grandma grandma)
+    {
+        if (!HasFreePlaces())
+            return false;
+
+        // Если болезней нет, подходит любая свободная больница
+        if (grandma.Diseases.Count == 0)
+            return true;
+
+        int treated = 0;
+
+        foreach (string disease in grandma.Diseases.Keys)
+        {
+            if (Diseases.Contains(disease))
+                treated++;
+        }
+
+        // Больница должна лечить более 50% болезней
+        return treated * 2 > grandma.Diseases.Count;
+    }
+
+    // Добавление бабушки в больницу
+    public void AddGrandma(Grandma grandma)
+    {
+        Patients.Push(grandma);
+    }
+
+    // Процент заполненности больницы
+    public double GetOccupancy()
+    {
+        return (double)Patients.Count / Capacity * 100;
+    }
+}
 
 class Program
 {
-    static async System.Threading.Tasks.Task Main()
+    static void Main()
     {
-        List<int> pictures = new List<int>();
+        // Создаём стек больниц
+        Stack<Hospital> hospitals = new Stack<Hospital>();
 
-        // Создаём папку для картинок
-        Directory.CreateDirectory("Images");
+        // Создаём больницы
+        hospitals.Push(new Hospital(
+            "Городская больница",
+            3,
+            new List<string> { "Грипп", "Диабет", "Давление" }
+        ));
 
-        // Скачиваем 32 картинки и добавляем каждую дважды
-        using (HttpClient client = new HttpClient())
+        hospitals.Push(new Hospital(
+            "Центральная клиника",
+            2,
+            new List<string> { "Артрит", "Грипп", "Сердце" }
+        ));
+
+        hospitals.Push(new Hospital(
+            "Медицинский центр",
+            4,
+            new List<string> { "Диабет", "Сердце", "Артрит" }
+        ));
+
+        // Очередь бабушек
+        Queue<Grandma> queue = new Queue<Grandma>();
+
+        // Общий список всех бабушек
+        List<Grandma> allGrandmas = new List<Grandma>();
+
+        Console.Write("Сколько бабушек поступает? ");
+        int count;
+
+        if (!int.TryParse(Console.ReadLine(), out count) || count < 0)
         {
-            for (int i = 1; i <= 32; i++)
+            Console.WriteLine("Неверное количество!");
+            return;
+        }
+
+        // Ввод информации о бабушках
+        for (int i = 0; i < count; i++)
+        {
+            Console.WriteLine($"\nБабушка №{i + 1}");
+
+            Console.Write("Имя: ");
+            string name = Console.ReadLine();
+
+            Console.Write("Возраст: ");
+            if (!int.TryParse(Console.ReadLine(), out int age) || age < 0)
             {
-                string url = $"https://picsum.photos/seed/card{i}/200/200";
-                string path = $"Images/{i}.jpg";
+                Console.WriteLine("Неверный возраст!");
+                i--;
+                continue;
+            }
 
-                byte[] image = await client.GetByteArrayAsync(url);
-                await File.WriteAllBytesAsync(path, image);
+            Grandma grandma = new Grandma(name, age);
 
-                pictures.Add(i);
-                pictures.Add(i);
+            Console.Write("Количество болезней: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int diseaseCount)
+                || diseaseCount < 0)
+            {
+                Console.WriteLine("Неверное количество!");
+                i--;
+                continue;
+            }
+
+            // Ввод болезней и лекарств
+            for (int j = 0; j < diseaseCount; j++)
+            {
+                Console.Write("Название болезни: ");
+                string disease = Console.ReadLine();
+
+                Console.Write("Лекарство: ");
+                string medicine = Console.ReadLine();
+
+                grandma.Diseases[disease] = medicine;
+            }
+
+            queue.Enqueue(grandma);
+            allGrandmas.Add(grandma);
+        }
+
+        // Распределение бабушек по больницам
+        Console.WriteLine("\n===== РАСПРЕДЕЛЕНИЕ =====");
+
+        while (queue.Count > 0)
+        {
+            Grandma grandma = queue.Dequeue();
+
+            bool admitted = false;
+
+            // Перебираем больницы в порядке стека
+            foreach (Hospital hospital in hospitals)
+            {
+                if (hospital.CanTreat(grandma))
+                {
+                    hospital.AddGrandma(grandma);
+
+                    Console.WriteLine(
+                        $"{grandma.Name} поступила в больницу: {hospital.Name}"
+                    );
+
+                    admitted = true;
+                    break;
+                }
+            }
+
+            if (!admitted)
+            {
+                Console.WriteLine(
+                    $"{grandma.Name} осталась на улице плакать!"
+                );
             }
         }
 
-        // Вывод исходного списка
-        Console.WriteLine("Исходный список:");
+        // Вывод всех бабушек
+        Console.WriteLine("\n===== СПИСОК ВСЕХ БАБУШЕК =====");
 
-        foreach (int number in pictures)
+        foreach (Grandma grandma in allGrandmas)
         {
-            Console.Write(number + " ");
+            Console.WriteLine(grandma);
         }
 
-        // Перемешивание списка
-        Random random = new Random();
+        // Вывод информации о больницах
+        Console.WriteLine("\n===== СПИСОК БОЛЬНИЦ =====");
 
-        for (int i = pictures.Count - 1; i > 0; i--)
+        foreach (Hospital hospital in hospitals)
         {
-            int j = random.Next(i + 1);
+            Console.WriteLine($"\nБольница: {hospital.Name}");
 
-            int temp = pictures[i];
-            pictures[i] = pictures[j];
-            pictures[j] = temp;
+            Console.WriteLine(
+                "Лечит болезни: " +
+                string.Join(", ", hospital.Diseases)
+            );
+
+            Console.WriteLine(
+                $"Бабушек в больнице: {hospital.Patients.Count}"
+            );
+
+            Console.WriteLine(
+                $"Вместимость: {hospital.Capacity}"
+            );
+
+            Console.WriteLine(
+                $"Заполненность: {hospital.GetOccupancy():F2}%"
+            );
+
+            Console.WriteLine("Находятся в больнице:");
+
+            foreach (Grandma grandma in hospital.Patients)
+            {
+                Console.WriteLine(grandma.Name);
+            }
         }
-
-        // Вывод перемешанного списка
-        Console.WriteLine("\n\nПеремешанный список:");
-
-        foreach (int number in pictures)
-        {
-            Console.Write(number + " ");
-        }
-
-        Console.WriteLine("\n\nВсего картинок в списке: " + pictures.Count);
     }
 }
