@@ -1,58 +1,58 @@
 ﻿using System;
+using System.IO;
+using System.Collections.Generic;
 
 class Program
 {
-    // Метод вычисления средней температуры каждого месяца
-    static double[] CalculateAverage(double[,] temperature)
+    // Метод подсчёта гласных и согласных букв
+    static void CountLetters(List<char> symbols, out int vowels, out int consonants)
     {
-        double[] average = new double[12];
+        vowels = 0;
+        consonants = 0;
 
-        for (int i = 0; i < 12; i++)
+        string vowelLetters = "аеёиоуыэюяАЕЁИОУЫЭЮЯ";
+
+        foreach (char c in symbols)
         {
-            double sum = 0;
-
-            for (int j = 0; j < 30; j++)
+            if (char.IsLetter(c))
             {
-                sum += temperature[i, j];
+                if (vowelLetters.Contains(c))
+                    vowels++;
+                else
+                    consonants++;
             }
-
-            average[i] = sum / 30;
         }
-        return average;
     }
 
-    static void Main()
+    static void Main(string[] args)
     {
-        Random random = new Random();
-        // Создание двумерного массива температур
-        double[,] temperature = new double[12, 30];
-        for (int i = 0; i < 12; i++)
+        if (args.Length == 0)
         {
-            for (int j = 0; j < 30; j++)
-            {
-                temperature[i, j] = random.Next(-30, 36);
-            }
+            Console.WriteLine("Укажите имя файла!");
+            return;
         }
-        double[] average = CalculateAverage(temperature);
-        string[] months =
-        {
-            "Январь", "Февраль", "Март", "Апрель",
-            "Май", "Июнь", "Июль", "Август",
-            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-        };
 
-        Console.WriteLine("Средняя температура за каждый месяц:");
-
-        for (int i = 0; i < 12; i++)
+        try
         {
-            Console.WriteLine($"{months[i]}: {average[i]:F2} °C");
+            // Чтение файла
+            string text = File.ReadAllText(args[0]);
+
+            // Создание коллекции List<char>
+            List<char> symbols = new List<char>(text.ToCharArray());
+
+            // Подсчёт букв
+            CountLetters(symbols, out int vowels, out int consonants);
+
+            Console.WriteLine("Количество гласных букв: " + vowels);
+            Console.WriteLine("Количество согласных букв: " + consonants);
         }
-        // Сортировка средних температур по возрастанию
-        Array.Sort(average);
-        Console.WriteLine("\nСредние температуры по возрастанию:");
-        foreach (double temp in average)
+        catch (FileNotFoundException)
         {
-            Console.WriteLine($"{temp:F2} °C");
+            Console.WriteLine("Файл не найден!");
+        }
+        catch (IOException)
+        {
+            Console.WriteLine("Ошибка при чтении файла!");
         }
     }
 }
