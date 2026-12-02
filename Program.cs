@@ -1,96 +1,80 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 class Program
 {
-    // Метод печати матрицы
-    static void PrintMatrix(LinkedList<LinkedList<int>> matrix)
+    // Метод вычисления средней температуры каждого месяца
+    static double[] CalculateAverage(Dictionary<string, double[]> temperature)
     {
-        foreach (LinkedList<int> row in matrix)
+        double[] average = new double[12];
+
+        int i = 0;
+
+        foreach (var month in temperature)
         {
-            foreach (int value in row)
+            double sum = 0;
+
+            foreach (double temp in month.Value)
             {
-                Console.Write(value + "\t");
+                sum += temp;
             }
 
-            Console.WriteLine();
-        }
-    }
-
-    // Метод умножения двух матриц
-    static LinkedList<LinkedList<int>> MultiplyMatrix(
-        LinkedList<LinkedList<int>> A,
-        LinkedList<LinkedList<int>> B)
-    {
-        int rowsA = A.Count;
-        int colsA = A.First.Value.Count;
-        int rowsB = B.Count;
-        int colsB = B.First.Value.Count;
-
-        // Проверка возможности умножения
-        if (colsA != rowsB)
-            throw new ArgumentException("Умножение матриц невозможно!");
-
-        LinkedList<LinkedList<int>> result =
-            new LinkedList<LinkedList<int>>();
-
-        // Преобразуем строки матриц в списки для удобного доступа
-        List<LinkedList<int>> listA = new List<LinkedList<int>>(A);
-        List<LinkedList<int>> listB = new List<LinkedList<int>>(B);
-
-        for (int i = 0; i < rowsA; i++)
-        {
-            LinkedList<int> row = new LinkedList<int>();
-
-            for (int j = 0; j < colsB; j++)
-            {
-                int sum = 0;
-
-                for (int k = 0; k < colsA; k++)
-                {
-                    int a = listA[i].ElementAt(k);
-                    int b = listB[k].ElementAt(j);
-
-                    sum += a * b;
-                }
-
-                row.AddLast(sum);
-            }
-
-            result.AddLast(row);
+            average[i] = sum / month.Value.Length;
+            i++;
         }
 
-        return result;
+        return average;
     }
 
     static void Main()
     {
-        // Первая матрица
-        LinkedList<LinkedList<int>> A =
-            new LinkedList<LinkedList<int>>();
+        Random random = new Random();
 
-        A.AddLast(new LinkedList<int>(new int[] { 1, 2, 3 }));
-        A.AddLast(new LinkedList<int>(new int[] { 4, 5, 6 }));
+        // Названия месяцев
+        string[] months =
+        {
+            "Январь", "Февраль", "Март", "Апрель",
+            "Май", "Июнь", "Июль", "Август",
+            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+        };
 
-        // Вторая матрица
-        LinkedList<LinkedList<int>> B =
-            new LinkedList<LinkedList<int>>();
+        // Создание словаря
+        Dictionary<string, double[]> temperature =
+            new Dictionary<string, double[]>();
 
-        B.AddLast(new LinkedList<int>(new int[] { 7, 8 }));
-        B.AddLast(new LinkedList<int>(new int[] { 9, 10 }));
-        B.AddLast(new LinkedList<int>(new int[] { 11, 12 }));
+        // Заполнение словаря случайными температурами
+        foreach (string month in months)
+        {
+            double[] days = new double[30];
 
-        Console.WriteLine("Первая матрица:");
-        PrintMatrix(A);
+            for (int i = 0; i < 30; i++)
+            {
+                days[i] = random.Next(-20, 36);
+            }
 
-        Console.WriteLine("\nВторая матрица:");
-        PrintMatrix(B);
+            temperature.Add(month, days);
+        }
 
-        // Умножение матриц
-        LinkedList<LinkedList<int>> C = MultiplyMatrix(A, B);
+        // Вычисление средних температур
+        double[] average = CalculateAverage(temperature);
 
-        Console.WriteLine("\nРезультат умножения:");
-        PrintMatrix(C);
+        // Вывод средней температуры каждого месяца
+        Console.WriteLine("Средняя температура за каждый месяц:");
+
+        for (int i = 0; i < 12; i++)
+        {
+            Console.WriteLine($"{months[i]}: {average[i]:F2} °C");
+        }
+
+        // Сортировка средних температур по возрастанию
+        Array.Sort(average);
+
+        Console.WriteLine("\nСредние температуры по возрастанию:");
+
+        foreach (double temp in average)
+        {
+            Console.WriteLine($"{temp:F2} °C");
+        }
     }
 }
