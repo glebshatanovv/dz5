@@ -1,58 +1,96 @@
-﻿using System;
-using System.IO;
+﻿
+using System;
 using System.Collections.Generic;
 
 class Program
 {
-    // Метод подсчёта гласных и согласных букв
-    static void CountLetters(List<char> symbols, out int vowels, out int consonants)
+    // Метод печати матрицы
+    static void PrintMatrix(LinkedList<LinkedList<int>> matrix)
     {
-        vowels = 0;
-        consonants = 0;
-
-        string vowelLetters = "аеёиоуыэюяАЕЁИОУЫЭЮЯ";
-
-        foreach (char c in symbols)
+        foreach (LinkedList<int> row in matrix)
         {
-            if (char.IsLetter(c))
+            foreach (int value in row)
             {
-                if (vowelLetters.Contains(c))
-                    vowels++;
-                else
-                    consonants++;
+                Console.Write(value + "\t");
             }
+
+            Console.WriteLine();
         }
     }
 
-    static void Main(string[] args)
+    // Метод умножения двух матриц
+    static LinkedList<LinkedList<int>> MultiplyMatrix(
+        LinkedList<LinkedList<int>> A,
+        LinkedList<LinkedList<int>> B)
     {
-        if (args.Length == 0)
+        int rowsA = A.Count;
+        int colsA = A.First.Value.Count;
+        int rowsB = B.Count;
+        int colsB = B.First.Value.Count;
+
+        // Проверка возможности умножения
+        if (colsA != rowsB)
+            throw new ArgumentException("Умножение матриц невозможно!");
+
+        LinkedList<LinkedList<int>> result =
+            new LinkedList<LinkedList<int>>();
+
+        // Преобразуем строки матриц в списки для удобного доступа
+        List<LinkedList<int>> listA = new List<LinkedList<int>>(A);
+        List<LinkedList<int>> listB = new List<LinkedList<int>>(B);
+
+        for (int i = 0; i < rowsA; i++)
         {
-            Console.WriteLine("Укажите имя файла!");
-            return;
+            LinkedList<int> row = new LinkedList<int>();
+
+            for (int j = 0; j < colsB; j++)
+            {
+                int sum = 0;
+
+                for (int k = 0; k < colsA; k++)
+                {
+                    int a = listA[i].ElementAt(k);
+                    int b = listB[k].ElementAt(j);
+
+                    sum += a * b;
+                }
+
+                row.AddLast(sum);
+            }
+
+            result.AddLast(row);
         }
 
-        try
-        {
-            // Чтение файла
-            string text = File.ReadAllText(args[0]);
+        return result;
+    }
 
-            // Создание коллекции List<char>
-            List<char> symbols = new List<char>(text.ToCharArray());
+    static void Main()
+    {
+        // Первая матрица
+        LinkedList<LinkedList<int>> A =
+            new LinkedList<LinkedList<int>>();
 
-            // Подсчёт букв
-            CountLetters(symbols, out int vowels, out int consonants);
+        A.AddLast(new LinkedList<int>(new int[] { 1, 2, 3 }));
+        A.AddLast(new LinkedList<int>(new int[] { 4, 5, 6 }));
 
-            Console.WriteLine("Количество гласных букв: " + vowels);
-            Console.WriteLine("Количество согласных букв: " + consonants);
-        }
-        catch (FileNotFoundException)
-        {
-            Console.WriteLine("Файл не найден!");
-        }
-        catch (IOException)
-        {
-            Console.WriteLine("Ошибка при чтении файла!");
-        }
+        // Вторая матрица
+        LinkedList<LinkedList<int>> B =
+            new LinkedList<LinkedList<int>>();
+
+        B.AddLast(new LinkedList<int>(new int[] { 7, 8 }));
+        B.AddLast(new LinkedList<int>(new int[] { 9, 10 }));
+        B.AddLast(new LinkedList<int>(new int[] { 11, 12 }));
+
+        Console.WriteLine("Первая матрица:");
+        PrintMatrix(A);
+
+        Console.WriteLine("\nВторая матрица:");
+        PrintMatrix(B);
+
+        // Умножение матриц
+        LinkedList<LinkedList<int>> C = MultiplyMatrix(A, B);
+
+        Console.WriteLine("\nРезультат умножения:");
+        PrintMatrix(C);
     }
 }
