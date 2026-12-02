@@ -1,48 +1,58 @@
 ﻿using System;
-using System.IO;
 
 class Program
 {
-    // Метод подсчёта гласных и согласных букв
-    static void CountLetters(char[] symbols, out int a, out int b)
+    // Метод вычисления средней температуры каждого месяца
+    static double[] CalculateAverage(double[,] temperature)
     {
-        a = 0;
-        b = 0;
+        double[] average = new double[12];
 
-        string aLetters = "аеёиоуыэюяАЕЁИОУЫЭЮЯ";
-
-        foreach (char c in symbols)
+        for (int i = 0; i < 12; i++)
         {
-            if (char.IsLetter(c))
+            double sum = 0;
+
+            for (int j = 0; j < 30; j++)
             {
-                if (aLetters.Contains(c))
-                    a++;
-                else
-                    b++;
+                sum += temperature[i, j];
             }
+
+            average[i] = sum / 30;
         }
+        return average;
     }
 
-    static void Main(string[] args)
+    static void Main()
     {
-        try
+        Random random = new Random();
+        // Создание двумерного массива температур
+        double[,] temperature = new double[12, 30];
+        for (int i = 0; i < 12; i++)
         {
-            // Чтение содержимого файла в массив символов
-            char[] symbols = File.ReadAllText("filename.txt").ToCharArray();
-
-            // Подсчёт букв
-            CountLetters(symbols, out int a, out int b);
-
-            Console.WriteLine($"Количество гласных букв: {a}");
-            Console.WriteLine($"Количество согласных букв: {b}");
+            for (int j = 0; j < 30; j++)
+            {
+                temperature[i, j] = random.Next(-30, 36);
+            }
         }
-        catch (FileNotFoundException)
+        double[] average = CalculateAverage(temperature);
+        string[] months =
         {
-            Console.WriteLine("Файл не найден!");
+            "Январь", "Февраль", "Март", "Апрель",
+            "Май", "Июнь", "Июль", "Август",
+            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+        };
+
+        Console.WriteLine("Средняя температура за каждый месяц:");
+
+        for (int i = 0; i < 12; i++)
+        {
+            Console.WriteLine($"{months[i]}: {average[i]:F2} °C");
         }
-        catch (IOException)
+        // Сортировка средних температур по возрастанию
+        Array.Sort(average);
+        Console.WriteLine("\nСредние температуры по возрастанию:");
+        foreach (double temp in average)
         {
-            Console.WriteLine("Ошибка при чтении файла!");
+            Console.WriteLine($"{temp:F2} °C");
         }
     }
 }
