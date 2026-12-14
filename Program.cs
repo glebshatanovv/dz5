@@ -1,48 +1,78 @@
 ﻿using System;
-using System.IO;
 
-class Program
+class MatrixMultiplication
 {
-    // Метод подсчёта гласных и согласных букв
-    static void CountLetters(char[] symbols, out int a, out int b)
+    // Метод печати матрицы
+    static void PrintMatrix(int[,] matrix)
     {
-        a = 0;
-        b = 0;
+        int rows = matrix.GetLength(0);
+        int columns = matrix.GetLength(1);
 
-        string aLetters = "аеёиоуыэюяАЕЁИОУЫЭЮЯ";
-
-        foreach (char c in symbols)
+        for (int i = 0; i < rows; i++)
         {
-            if (char.IsLetter(c))
+            for (int j = 0; j < columns; j++)
             {
-                if (aLetters.Contains(c))
-                    a++;
-                else
-                    b++;
+                Console.Write($"{matrix[i, j],5}");
             }
+            Console.WriteLine();
         }
     }
 
-    static void Main(string[] args)
+    // Метод умножения матриц
+    static int[,] MultiplyMatrices(int[,] first, int[,] second)
     {
-        try
-        {
-            // Чтение содержимого файла в массив символов
-            char[] symbols = File.ReadAllText("filename.txt").ToCharArray();
+        int firstRows = first.GetLength(0);
+        int firstColumns = first.GetLength(1);
+        int secondRows = second.GetLength(0);
+        int secondColumns = second.GetLength(1);
 
-            // Подсчёт букв
-            CountLetters(symbols, out int a, out int b);
+        if (firstColumns != secondRows)
+        {
+            throw new ArgumentException(
+                "Число столбцов первой матрицы должно совпадать с числом строк второй."
+            );
+        }
 
-            Console.WriteLine($"Количество гласных букв: {a}");
-            Console.WriteLine($"Количество согласных букв: {b}");
-        }
-        catch (FileNotFoundException)
+        int[,] result = new int[firstRows, secondColumns];
+
+        for (int i = 0; i < firstRows; i++)
         {
-            Console.WriteLine("Файл не найден!");
+            for (int j = 0; j < secondColumns; j++)
+            {
+                for (int k = 0; k < firstColumns; k++)
+                {
+                    result[i, j] += first[i, k] * second[k, j];
+                }
+            }
         }
-        catch (IOException)
+
+        return result;
+    }
+
+    static void Main()
+    {
+        int[,] first =
         {
-            Console.WriteLine("Ошибка при чтении файла!");
-        }
+            { 1, 2, 3 },
+            { 4, 5, 6 }
+        };
+
+        int[,] second =
+        {
+            { 7, 8 },
+            { 9, 10 },
+            { 11, 12 }
+        };
+
+        int[,] product = MultiplyMatrices(first, second);
+
+        Console.WriteLine("Первая матрица:");
+        PrintMatrix(first);
+
+        Console.WriteLine("\nВторая матрица:");
+        PrintMatrix(second);
+
+        Console.WriteLine("\nРезультат умножения:");
+        PrintMatrix(product);
     }
 }
