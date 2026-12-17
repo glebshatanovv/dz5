@@ -63,7 +63,6 @@ class MatrixMultiplication
             { 9, 10 },
             { 11, 12 }
         };
-
         int[,] product = MultiplyMatrices(first, second);
 
         Console.WriteLine("Первая матрица:");
