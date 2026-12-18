@@ -1,0 +1,320 @@
+Index: Program.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nclass Program\n{\n    // Метод вычисления средней температуры каждого месяца\n    static double[] CalculateAverage(Dictionary<string, double[]> temperature)\n    {\n        double[] average = new double[12];\n\n        int i = 0;\n\n        foreach (var month in temperature)\n        {\n            double sum = 0;\n\n            foreach (double temp in month.Value)\n            {\n                sum += temp;\n            }\n\n            average[i] = sum / month.Value.Length;\n            i++;\n        }\n\n        return average;\n    }\n\n    static void Main()\n    {\n        Random random = new Random();\n\n        // Названия месяцев\n        string[] months =\n        {\n            \"Январь\", \"Февраль\", \"Март\", \"Апрель\",\n            \"Май\", \"Июнь\", \"Июль\", \"Август\",\n            \"Сентябрь\", \"Октябрь\", \"Ноябрь\", \"Декабрь\"\n        };\n\n        // Создание словаря\n        Dictionary<string, double[]> temperature =\n            new Dictionary<string, double[]>();\n\n        // Заполнение словаря случайными температурами\n        foreach (string month in months)\n        {\n            double[] days = new double[30];\n\n            for (int i = 0; i < 30; i++)\n            {\n                days[i] = random.Next(-20, 36);\n            }\n\n            temperature.Add(month, days);\n        }\n\n        // Вычисление средних температур\n        double[] average = CalculateAverage(temperature);\n\n        // Вывод средней температуры каждого месяца\n        Console.WriteLine(\"Средняя температура за каждый месяц:\");\n\n        for (int i = 0; i < 12; i++)\n        {\n            Console.WriteLine($\"{months[i]}: {average[i]:F2} °C\");\n        }\n\n        // Сортировка средних температур по возрастанию\n        Array.Sort(average);\n\n        Console.WriteLine(\"\\nСредние температуры по возрастанию:\");\n\n        foreach (double temp in average)\n        {\n            Console.WriteLine($\"{temp:F2} °C\");\n        }\n    }\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Program.cs b/Program.cs
+--- a/Program.cs	(revision 136203f97a3b298bb75e8055587f75e1bbdb6836)
++++ b/Program.cs	(date 1796452592838)
+@@ -1,80 +1,254 @@
++
+ using System;
+ using System.Collections.Generic;
+ using System.Linq;
+ 
++// Класс бабушки
++class Grandma
++{
++    public string Name { get; set; }
++    public int Age { get; set; }
++
++    // Болезни и лекарства
++    public Dictionary<string, string> Diseases { get; set; }
++
++    public Grandma(string name, int age)
++    {
++        Name = name;
++        Age = age;
++        Diseases = new Dictionary<string, string>();
++    }
++
++    public override string ToString()
++    {
++        if (Diseases.Count == 0)
++            return $"{Name}, {Age} лет (болезней нет)";
++
++        string info = string.Join(", ",
++            Diseases.Select(d => $"{d.Key} - {d.Value}"));
++
++        return $"{Name}, {Age} лет. Болезни: {info}";
++    }
++}
++
++// Класс больницы
++class Hospital
++{
++    public string Name { get; set; }
++
++    public List<string> Diseases { get; set; }
++
++    public int Capacity { get; set; }
++
++    // Бабушки, находящиеся в больнице
++    public Stack<Grandma> Patients { get; set; }
++
++    public Hospital(string name, int capacity,
++                    List<string> diseases)
++    {
++        Name = name;
++        Capacity = capacity;
++        Diseases = diseases;
++        Patients = new Stack<Grandma>();
++    }
++
++    // Проверка свободных мест
++    public bool HasFreePlaces()
++    {
++        return Patients.Count < Capacity;
++    }
++
++    // Проверка, лечит ли больница болезни бабушки
++    public bool CanTreat(Grandma grandma)
++    {
++        if (!HasFreePlaces())
++            return false;
++
++        // Если болезней нет, подходит любая свободная больница
++        if (grandma.Diseases.Count == 0)
++            return true;
++
++        int treated = 0;
++
++        foreach (string disease in grandma.Diseases.Keys)
++        {
++            if (Diseases.Contains(disease))
++                treated++;
++        }
++
++        // Больница должна лечить более 50% болезней
++        return treated * 2 > grandma.Diseases.Count;
++    }
++
++    // Добавление бабушки в больницу
++    public void AddGrandma(Grandma grandma)
++    {
++        Patients.Push(grandma);
++    }
++
++    // Процент заполненности больницы
++    public double GetOccupancy()
++    {
++        return (double)Patients.Count / Capacity * 100;
++    }
++}
++
+ class Program
+ {
+-    // Метод вычисления средней температуры каждого месяца
+-    static double[] CalculateAverage(Dictionary<string, double[]> temperature)
+-    {
+-        double[] average = new double[12];
+-
+-        int i = 0;
+-
+-        foreach (var month in temperature)
+-        {
+-            double sum = 0;
+-
+-            foreach (double temp in month.Value)
+-            {
+-                sum += temp;
+-            }
+-
+-            average[i] = sum / month.Value.Length;
+-            i++;
+-        }
+-
+-        return average;
+-    }
+-
+     static void Main()
+     {
+-        Random random = new Random();
++        // Создаём стек больниц
++        Stack<Hospital> hospitals = new Stack<Hospital>();
++
++        // Создаём больницы
++        hospitals.Push(new Hospital(
++            "Городская больница",
++            3,
++            new List<string> { "Грипп", "Диабет", "Давление" }
++        ));
++
++        hospitals.Push(new Hospital(
++            "Центральная клиника",
++            2,
++            new List<string> { "Артрит", "Грипп", "Сердце" }
++        ));
++
++        hospitals.Push(new Hospital(
++            "Медицинский центр",
++            4,
++            new List<string> { "Диабет", "Сердце", "Артрит" }
++        ));
++
++        // Очередь бабушек
++        Queue<Grandma> queue = new Queue<Grandma>();
++
++        // Общий список всех бабушек
++        List<Grandma> allGrandmas = new List<Grandma>();
++
++        Console.Write("Сколько бабушек поступает? ");
++        int count;
++
++        if (!int.TryParse(Console.ReadLine(), out count) || count < 0)
++        {
++            Console.WriteLine("Неверное количество!");
++            return;
++        }
++
++        // Ввод информации о бабушках
++        for (int i = 0; i < count; i++)
++        {
++            Console.WriteLine($"\nБабушка №{i + 1}");
+ 
+-        // Названия месяцев
+-        string[] months =
+-        {
+-            "Январь", "Февраль", "Март", "Апрель",
+-            "Май", "Июнь", "Июль", "Август",
+-            "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+-        };
++            Console.Write("Имя: ");
++            string name = Console.ReadLine();
++
++            Console.Write("Возраст: ");
++            if (!int.TryParse(Console.ReadLine(), out int age) || age < 0)
++            {
++                Console.WriteLine("Неверный возраст!");
++                i--;
++                continue;
++            }
+ 
+-        // Создание словаря
+-        Dictionary<string, double[]> temperature =
+-            new Dictionary<string, double[]>();
++            Grandma grandma = new Grandma(name, age);
+ 
+-        // Заполнение словаря случайными температурами
+-        foreach (string month in months)
+-        {
+-            double[] days = new double[30];
++            Console.Write("Количество болезней: ");
++
++            if (!int.TryParse(Console.ReadLine(), out int diseaseCount)
++                || diseaseCount < 0)
++            {
++                Console.WriteLine("Неверное количество!");
++                i--;
++                continue;
++            }
+ 
+-            for (int i = 0; i < 30; i++)
++            // Ввод болезней и лекарств
++            for (int j = 0; j < diseaseCount; j++)
+             {
+-                days[i] = random.Next(-20, 36);
++                Console.Write("Название болезни: ");
++                string disease = Console.ReadLine();
++
++                Console.Write("Лекарство: ");
++                string medicine = Console.ReadLine();
++
++                grandma.Diseases[disease] = medicine;
+             }
+ 
+-            temperature.Add(month, days);
++            queue.Enqueue(grandma);
++            allGrandmas.Add(grandma);
+         }
+ 
+-        // Вычисление средних температур
+-        double[] average = CalculateAverage(temperature);
++        // Распределение бабушек по больницам
++        Console.WriteLine("\n===== РАСПРЕДЕЛЕНИЕ =====");
+ 
+-        // Вывод средней температуры каждого месяца
+-        Console.WriteLine("Средняя температура за каждый месяц:");
++        while (queue.Count > 0)
++        {
++            Grandma grandma = queue.Dequeue();
+ 
+-        for (int i = 0; i < 12; i++)
+-        {
+-            Console.WriteLine($"{months[i]}: {average[i]:F2} °C");
++            bool admitted = false;
++
++            // Перебираем больницы в порядке стека
++            foreach (Hospital hospital in hospitals)
++            {
++                if (hospital.CanTreat(grandma))
++                {
++                    hospital.AddGrandma(grandma);
++
++                    Console.WriteLine(
++                        $"{grandma.Name} поступила в больницу: {hospital.Name}"
++                    );
++
++                    admitted = true;
++                    break;
++                }
++            }
++
++            if (!admitted)
++            {
++                Console.WriteLine(
++                    $"{grandma.Name} осталась на улице плакать!"
++                );
++            }
+         }
+ 
+-        // Сортировка средних температур по возрастанию
+-        Array.Sort(average);
++        // Вывод всех бабушек
++        Console.WriteLine("\n===== СПИСОК ВСЕХ БАБУШЕК =====");
+ 
+-        Console.WriteLine("\nСредние температуры по возрастанию:");
++        foreach (Grandma grandma in allGrandmas)
++        {
++            Console.WriteLine(grandma);
++        }
+ 
+-        foreach (double temp in average)
++        // Вывод информации о больницах
++        Console.WriteLine("\n===== СПИСОК БОЛЬНИЦ =====");
++
++        foreach (Hospital hospital in hospitals)
+         {
+-            Console.WriteLine($"{temp:F2} °C");
++            Console.WriteLine($"\nБольница: {hospital.Name}");
++
++            Console.WriteLine(
++                "Лечит болезни: " +
++                string.Join(", ", hospital.Diseases)
++            );
++
++            Console.WriteLine(
++                $"Бабушек в больнице: {hospital.Patients.Count}"
++            );
++
++            Console.WriteLine(
++                $"Вместимость: {hospital.Capacity}"
++            );
++
++            Console.WriteLine(
++                $"Заполненность: {hospital.GetOccupancy():F2}%"
++            );
++
++            Console.WriteLine("Находятся в больнице:");
++
++            foreach (Grandma grandma in hospital.Patients)
++            {
++                Console.WriteLine(grandma.Name);
++            }
+         }
+     }
+-}
+\ No newline at end of file
++}
