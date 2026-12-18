@@ -28,7 +28,7 @@ class Program
         try
         {
             // Чтение содержимого файла в массив символов
-            char[] symbols = File.ReadAllText("filename.txt").ToCharArray();
+            char[] symbols = File.ReadAllText(args[0]).ToCharArray();
 
             // Подсчёт букв
             CountLetters(symbols, out int a, out int b);
